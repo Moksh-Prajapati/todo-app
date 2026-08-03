@@ -1,0 +1,28 @@
+### Get all todos
+GET http://localhost:8080/api/todos
+
+### Create a todo
+POST http://localhost:8080/api/todos
+Content-Type: application/json
+
+{
+  "title": "Learn Spring Boot"
+}
+
+### Get only completed todos
+GET http://localhost:8080/api/todos?completed=true
+
+### Toggle a todo's completed status (replace {id})
+PATCH http://localhost:8080/api/todos/{id}/toggle
+
+### Update a todo (replace {id})
+PUT http://localhost:8080/api/todos/{id}
+Content-Type: application/json
+
+{
+  "title": "Learn Spring Boot thoroughly",
+  "completed": false
+}
+
+### Delete a todo (replace {id})
+DELETE http://localhost:8080/api/todos/{id}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>To-Do</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f4f5f7;
+    margin: 0;
+    padding: 40px 16px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  h1 { margin-top: 0; font-size: 22px; }
+  form { display: flex; gap: 8px; margin-bottom: 20px; }
+  input[type=text] {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #2f6fed;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover { background: #2559c2; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  li.completed span { text-decoration: line-through; color: #999; }
+  li span { flex: 1; font-size: 14px; }
+  li button.delete {
+    background: transparent;
+    color: #d9534f;
+    font-size: 13px;
+    padding: 4px 8px;
+  }
+  li button.delete:hover { background: #fdecea; }
+  .empty { color: #999; font-size: 14px; padding: 12px 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>My To-Dos</h1>
+  <form id="todo-form">
+    <input type="text" id="title-input" placeholder="What needs doing?" required />
+    <button type="submit">Add</button>
+  </form>
+  <ul id="todo-list"></ul>
+</div>
+
+<script>
+const API = "/api/todos";
+const list = document.getElementById("todo-list");
+const form = document.getElementById("todo-form");
+const input = document.getElementById("title-input");
+
+async function loadTodos() {
+  const res = await fetch(API);
+  const todos = await res.json();
+  render(todos);
+}
+
+function render(todos) {
+  list.innerHTML = "";
+  if (todos.length === 0) {
+    list.innerHTML = '<li class="empty">No to-dos yet — add one above.</li>';
+    return;
+  }
+  todos.forEach(todo => {
+    const li = document.createElement("li");
+    li.className = todo.completed ? "completed" : "";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+    const span = document.createElement("span");
+    span.textContent = todo.title;
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete";
+    deleteBtn.className = "delete";
+    deleteBtn.addEventListener("click", () => deleteTodo(todo.id));
+
+    li.append(checkbox, span, deleteBtn);
+    list.appendChild(li);
+  });
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const title = input.value.trim();
+  if (!title) return;
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  });
+  input.value = "";
+  loadTodos();
+});
+
+async function toggleTodo(id) {
+  await fetch(`${API}/${id}/toggle`, { method: "PATCH" });
+  loadTodos();
+}
+
+async function deleteTodo(id) {
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  loadTodos();
+}
+
+loadTodos();
+</script>
+</body>
+</html>
