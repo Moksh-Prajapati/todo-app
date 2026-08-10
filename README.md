@@ -29,7 +29,7 @@ Otherwise install MongoDB Community Server and make sure it's running.
 ## Try the API directly
 
 Open `requests.http` in IntelliJ (it has a built-in HTTP client — click the ▶
-next to each request) or use curl:
+next to each request) or use curl(Linux/Bash command):
 
 ```bash
 curl http://localhost:8080/api/todos
@@ -61,10 +61,3 @@ resources/static/index.html   Minimal frontend calling the API with fetch()
 | PUT    | /api/todos/{id}          | Update title/completed     |
 | PATCH  | /api/todos/{id}/toggle   | Flip completed status      |
 | DELETE | /api/todos/{id}          | Delete a todo              |
-
-## Next steps to extend it
-
-- Add due dates and priority levels to `Todo`
-- Add pagination (`Pageable` in the repository/controller)
-- Add `@SpringBootTest` slices with an embedded Mongo (Flapdoodle) or Testcontainers
-- Swap the static HTML frontend for React/Vue if you want a richer UI
